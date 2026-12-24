@@ -248,6 +248,26 @@
   }
   .pm-news-link:hover { color: #38bdf8; text-decoration: underline; }
 
+
+  /* 99 檔核心股即時強弱勢排行榜 */
+  .rk-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+  .rk-tabs button { padding: 4px 9px; font-size: 11px; border-radius: 6px; }
+  .rk-list { display: flex; flex-direction: column; gap: 5px; max-height: 430px; overflow-y: auto; padding-right: 3px; }
+  .rk-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 9px; background: var(--panel-2); border-radius: 8px; font-size: 12px;
+  }
+  .rk-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .rk-num {
+    width: 20px; height: 20px; border-radius: 5px; background: #0f172a; color: #94a3b8;
+    font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .rk-name-box { display: flex; flex-direction: column; min-width: 0; }
+  .rk-name { font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rk-sec { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rk-right { text-align: right; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .rk-sub { font-size: 10.5px; color: var(--muted); }
+
 </style>
 </head>
 <body>
@@ -322,6 +342,21 @@
       <div class="card">
         <div class="card-title"><span>🧭 12 大 S&amp;P／半導體板塊 ETF 強弱</span></div>
         <div id="sector-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🏆 99 檔核心股即時強弱勢排行</span>
+          <span id="rk-breadth-pill" class="pill">--</span>
+        </div>
+        <div class="rk-tabs">
+          <button id="rk-tab-gainers" class="active" onclick="setRankTab('gainers')">🔥 強勢前20</button>
+          <button id="rk-tab-losers" onclick="setRankTab('losers')">❄️ 弱勢前20</button>
+          <button id="rk-tab-movers_5m" onclick="setRankTab('movers_5m')">⚡ 5分急拉殺</button>
+        </div>
+        <div class="rk-list" id="core-rank-list">
+          <div style="color:#64748b;font-size:12px;">等待永豐／Yahoo Finance 更新核心股排行...</div>
+        </div>
       </div>
     </div>
   </div>
@@ -578,6 +613,62 @@ function setChartMode(side, mode) {
   drawChart('chart-right', rightIndex, rightMode, 'tip-right');
 }
 
+
+let activeRankTab = localStorage.getItem('us_rank_tab') || 'gainers';
+
+function setRankTab(tab) {
+  activeRankTab = tab;
+  localStorage.setItem('us_rank_tab', tab);
+  ['gainers', 'losers', 'movers_5m'].forEach(t => {
+    const b = document.getElementById('rk-tab-' + t);
+    if (b) b.classList.toggle('active', t === tab);
+  });
+  if (currentState) renderCoreRankings(currentState);
+}
+
+function renderCoreRankings(st) {
+  const listEl = document.getElementById('core-rank-list');
+  const pillEl = document.getElementById('rk-breadth-pill');
+  if (!listEl) return;
+  ['gainers', 'losers', 'movers_5m'].forEach(t => {
+    const b = document.getElementById('rk-tab-' + t);
+    if (b) b.classList.toggle('active', t === activeRankTab);
+  });
+  const rk = st.core_rankings || {};
+  if (pillEl) {
+    pillEl.textContent = rk.total ? `漲 ${rk.up || 0} / 跌 ${rk.down || 0}（共${rk.total}檔）` : '待更新';
+  }
+  const rows = rk[activeRankTab] || [];
+  if (!rows.length) {
+    listEl.innerHTML = '<div style="color:#64748b;font-size:12px;">尚無核心股即時排行資料</div>';
+    return;
+  }
+  listEl.innerHTML = rows.map((x, i) => {
+    const clsDay = clsByVal(x.change_pct);
+    const cls5m = clsByVal(x.bar_5m_pct);
+    const mainVal = activeRankTab === 'movers_5m'
+      ? `<span class="${cls5m}" style="font-weight:800;">5分 ${fmtPct(x.bar_5m_pct)}</span>`
+      : `<span class="${clsDay}" style="font-weight:800;">${fmtPct(x.change_pct)}</span>`;
+    const subVal = activeRankTab === 'movers_5m'
+      ? `日 ${fmtPct(x.change_pct)}｜$${fmtNum(x.price)}`
+      : `$${fmtNum(x.price)}｜量比 ${Number(x.vol_ratio || 1).toFixed(1)}x`;
+    return `
+      <div class="rk-row">
+        <div class="rk-left">
+          <span class="rk-num">${i + 1}</span>
+          <div class="rk-name-box">
+            <div class="rk-name">${escHtml(x.name)}(${escHtml(x.symbol)})</div>
+            <div class="rk-sec">${escHtml(x.sector || '')}</div>
+          </div>
+        </div>
+        <div class="rk-right">
+          <div>${mainVal}</div>
+          <div class="rk-sub">${subVal}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
 function renderCommonPanels(st) {
   const idxGrid = document.getElementById('indices-grid');
   if (idxGrid) {
@@ -677,6 +768,8 @@ function renderCommonPanels(st) {
       }).join('');
     }
   }
+
+  renderCoreRankings(st);
 
   const sumEl = document.getElementById('summary-box');
   if (sumEl) {
