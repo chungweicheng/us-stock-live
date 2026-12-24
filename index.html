@@ -176,11 +176,11 @@
     <div class="brand">
       <span class="live-dot"></span>
       <span id="site-title">美股 盤中文字直播</span>
-      <span class="pill ro">唯讀觀眾版</span>
       <span class="pill" id="date-pill">--</span>
     </div>
     <div class="status-bar">
       <span id="updated-lbl">最後同步：--</span>
+      <button id="pm-open-btn" onclick="openPremarketModal()">📋 盤前重大新聞</button>
       <button id="color-btn" onclick="toggleColorScheme()">🎨 紅漲綠跌</button>
     </div>
   </div>
@@ -621,6 +621,48 @@ window.addEventListener('resize', () => {
 });
 
 
+
+function renderPremarketModalList() {
+  const listEl = document.getElementById('pm-news-list');
+  const metaEl = document.getElementById('pm-modal-meta');
+  if (!listEl) return;
+  const items = (currentState && currentState.premarket_news) ? currentState.premarket_news.slice(0, 20) : [];
+  const upd = (currentState && currentState.premarket_meta && currentState.premarket_meta.updated_at) || '';
+  if (metaEl) {
+    metaEl.textContent = items.length
+      ? `共 ${items.length} 則不重複重大新聞（點擊標題可開啟原文連結）${upd ? '｜最後更新：' + upd : ''}`
+      : '尚無盤前新聞資料。請點「更新盤前新聞」抓取並由 Gemini 翻譯整理（或等待開盤前自動更新）。';
+  }
+  if (!items.length) {
+    listEl.innerHTML = '<div style="color:#64748b;font-size:12px;padding:10px 0;">目前尚無盤前重大新聞</div>';
+    return;
+  }
+  listEl.innerHTML = items.map((it, idx) => {
+    const dir = it.impact_direction === 'bullish' ? '🔺偏多' : (it.impact_direction === 'bearish' ? '🔻偏空' : '⚪中性');
+    const dirCol = it.impact_direction === 'bullish' ? '#f87171' : (it.impact_direction === 'bearish' ? '#4ade80' : '#94a3b8');
+    const tags = (it.sector_tags || []).concat(it.related_tickers || []).slice(0, 4).map(t => `<span class="pill">${escHtml(t)}</span>`).join(' ');
+    const src = it.source ? `<span>來源：${escHtml(it.source)}</span>` : '';
+    const titleHtml = it.url
+      ? `<a href="${escHtml(it.url)}" target="_blank" rel="noopener noreferrer" style="color:#f8fafc;text-decoration:none;font-weight:700;font-size:13.5px;line-height:1.55;">${idx + 1}. ${escHtml(it.headline)} 🔗</a>`
+      : `<span style="color:#f8fafc;font-weight:700;font-size:13.5px;line-height:1.55;">${idx + 1}. ${escHtml(it.headline)}</span>`;
+    return `
+      <div class="feed-item" style="cursor:default;">
+        <div class="feed-item-head" style="margin-bottom:5px;">
+          <span style="font-size:11px;font-weight:700;color:${dirCol};">${dir}</span>
+          <div style="display:flex;gap:6px;align-items:center;font-size:11px;color:#94a3b8;">${src}${tags}</div>
+        </div>
+        <div>${titleHtml}</div>
+      </div>`;
+  }).join('');
+}
+
+function openPremarketModal() {
+  renderPremarketModalList();
+  document.getElementById('premarket-modal').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
 function renderAll() {
   if (!currentState) return;
   if (currentState.site_title) {
@@ -629,7 +671,11 @@ function renderAll() {
   }
   document.getElementById('date-pill').textContent = currentState.date_et || '--';
   document.getElementById('updated-lbl').textContent = '最後同步：' + (currentState.updated_at_tpe || '--');
+  const pmCnt = (currentState.premarket_news || []).length;
+  const pmOpen = document.getElementById('pm-open-btn');
+  if (pmOpen) pmOpen.textContent = pmCnt > 0 ? `📋 盤前重大新聞 (${pmCnt}則)` : '📋 盤前重大新聞';
   renderCommonPanels(currentState);
+  if (document.getElementById('premarket-modal')?.classList.contains('open')) renderPremarketModalList();
 }
 
 async function pollLive() {
@@ -644,5 +690,17 @@ async function pollLive() {
 pollLive();
 setInterval(pollLive, 30000);
 </script>
+
+<div class="modal-bg" id="premarket-modal" onclick="if(event.target===this)closeModal('premarket-modal')">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-head">
+      <strong>📰 美股盤前重大新聞整理（最多 20 則不重複）</strong>
+      <button onclick="closeModal('premarket-modal')">✕ 關閉</button>
+    </div>
+    <div id="pm-modal-meta" style="font-size:12px;color:#94a3b8;margin-bottom:10px;"></div>
+    <div id="pm-news-list" style="display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
 </body>
 </html>
