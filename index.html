@@ -215,9 +215,6 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
-    max-height: 360px;
-    overflow-y: auto;
-    padding-right: 4px;
   }
   @media (max-width: 860px) {
     .pm-news-grid { grid-template-columns: 1fr; }
@@ -269,18 +266,48 @@
   .rk-sub { font-size: 10.5px; color: var(--muted); }
 
 
-  /* 12 大板塊 ETF：電腦版固定高度捲軸（讓下方 99 檔排行同畫面可見），手機版自動完全展開 */
-  #sector-list {
-    max-height: 290px;
-    overflow-y: auto;
-    padding-right: 4px;
+  /* 通用可收合卡片（12 大板塊 ETF 與 99 檔核心股排行，預設只顯示標題＋收合按鈕，展開看全部無捲軸） */
+  .collapsible-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
   }
-  @media (max-width: 960px) {
-    #sector-list {
-      max-height: none;
-      overflow-y: visible;
-      padding-right: 0;
-    }
+  .collapsible-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 14px;
+    background: var(--panel);
+    cursor: pointer;
+    user-select: none;
+  }
+  .collapsible-head:hover { background: #162033; }
+  .collapsible-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #f8fafc;
+    flex-wrap: wrap;
+  }
+  .collapsible-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .collapsible-body {
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--border);
+  }
+  .collapsible-card.collapsed .collapsible-body {
+    display: none;
   }
 
 </style>
@@ -303,7 +330,7 @@
   <div class="aux-bar" id="aux-bar"></div>
 
     <!-- 盤前重大新聞內嵌可收合大框（位於左右雙圖表上方） -->
-  <div class="pm-inline-card" id="pm-inline-card">
+  <div class="pm-inline-card collapsed" id="pm-inline-card">
     <div class="pm-inline-head" onclick="togglePremarketBox()">
       <div class="pm-inline-title">
         <span>📰 美股盤前重大新聞整理（最多 20 則不重複）</span>
@@ -311,7 +338,7 @@
       </div>
       <div class="pm-inline-meta">
         <span id="pm-inline-updated">尚未更新</span>
-        <button type="button" id="pm-toggle-btn" onclick="event.stopPropagation(); togglePremarketBox();" style="padding:4px 10px;font-size:11px;">▲ 收合</button>
+        <button type="button" id="pm-toggle-btn" onclick="event.stopPropagation(); togglePremarketBox();" style="padding:4px 10px;font-size:11px;">▼ 展開</button>
       </div>
     </div>
     <div class="pm-inline-body">
@@ -354,23 +381,39 @@
       </div>
     </div>
     <div>
-      <div class="card">
-        <div class="card-title"><span>🧭 12 大 S&amp;P／半導體板塊 ETF 強弱</span></div>
-        <div id="sector-list"></div>
+      <div class="collapsible-card collapsed" id="sector-card">
+        <div class="collapsible-head" onclick="togglePanel('sector')">
+          <div class="collapsible-title">
+            <span>🧭 12 大 S&amp;P／半導體板塊 ETF 強弱</span>
+          </div>
+          <div class="collapsible-actions">
+            <button type="button" id="sector-toggle-btn" onclick="event.stopPropagation(); togglePanel('sector');" style="padding:4px 10px;font-size:11px;">▼ 展開</button>
+          </div>
+        </div>
+        <div class="collapsible-body">
+          <div id="sector-list"></div>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <span>🏆 99 檔核心股即時強弱勢排行</span>
-          <span id="rk-breadth-pill" class="pill">--</span>
+      <div class="collapsible-card collapsed" id="rank-card">
+        <div class="collapsible-head" onclick="togglePanel('rank')">
+          <div class="collapsible-title">
+            <span>🏆 99 檔核心股即時強弱勢排行</span>
+            <span id="rk-breadth-pill" class="pill">--</span>
+          </div>
+          <div class="collapsible-actions">
+            <button type="button" id="rank-toggle-btn" onclick="event.stopPropagation(); togglePanel('rank');" style="padding:4px 10px;font-size:11px;">▼ 展開</button>
+          </div>
         </div>
-        <div class="rk-tabs">
-          <button id="rk-tab-gainers" class="active" onclick="setRankTab('gainers')">🔥 強勢前20</button>
-          <button id="rk-tab-losers" onclick="setRankTab('losers')">❄️ 弱勢前20</button>
-          <button id="rk-tab-movers_5m" onclick="setRankTab('movers_5m')">⚡ 5分急拉殺</button>
-        </div>
-        <div class="rk-list" id="core-rank-list">
-          <div style="color:#64748b;font-size:12px;">等待永豐／Yahoo Finance 更新核心股排行...</div>
+        <div class="collapsible-body">
+          <div class="rk-tabs">
+            <button id="rk-tab-gainers" class="active" onclick="setRankTab('gainers')">🔥 強勢排行（全部）</button>
+            <button id="rk-tab-losers" onclick="setRankTab('losers')">❄️ 弱勢排行（全部）</button>
+            <button id="rk-tab-movers_5m" onclick="setRankTab('movers_5m')">⚡ 5分急拉殺（全部）</button>
+          </div>
+          <div class="rk-list" id="core-rank-list">
+            <div style="color:#64748b;font-size:12px;">等待永豐／Yahoo Finance 更新核心股排行...</div>
+          </div>
         </div>
       </div>
     </div>
@@ -828,24 +871,49 @@ window.addEventListener('resize', () => {
 
 
 
-let pmCollapsed = localStorage.getItem('us_pm_collapsed') === '1';
+
+const panelCollapsedState = {
+  sector: localStorage.getItem('us_sector_collapsed') !== '0',
+  rank: localStorage.getItem('us_rank_collapsed') !== '0'
+};
+
+function applyPanelCollapseState(key) {
+  const card = document.getElementById(key + '-card');
+  const btn = document.getElementById(key + '-toggle-btn');
+  if (!card) return;
+  const isCol = !!panelCollapsedState[key];
+  card.classList.toggle('collapsed', isCol);
+  if (btn) btn.textContent = isCol ? '▼ 展開' : '▲ 收合';
+}
+
+function togglePanel(key) {
+  panelCollapsedState[key] = !panelCollapsedState[key];
+  localStorage.setItem('us_' + key + '_collapsed', panelCollapsedState[key] ? '1' : '0');
+  applyPanelCollapseState(key);
+}
+
+let pmCollapsed = localStorage.getItem('us_pm_collapsed') !== '0';
 
 function applyPremarketCollapseState() {
   const card = document.getElementById('pm-inline-card');
   const btn = document.getElementById('pm-toggle-btn');
   if (!card) return;
   card.classList.toggle('collapsed', pmCollapsed);
-  if (btn) btn.textContent = pmCollapsed ? '▼ 展開新聞' : '▲ 收合';
+  if (btn) btn.textContent = pmCollapsed ? '▼ 展開' : '▲ 收合';
 }
 
 function togglePremarketBox() {
   pmCollapsed = !pmCollapsed;
   localStorage.setItem('us_pm_collapsed', pmCollapsed ? '1' : '0');
   applyPremarketCollapseState();
+applyPanelCollapseState('sector');
+applyPanelCollapseState('rank');
 }
 
 function renderPremarketInlineBox() {
   applyPremarketCollapseState();
+applyPanelCollapseState('sector');
+applyPanelCollapseState('rank');
   const listEl = document.getElementById('pm-news-list');
   const cntPill = document.getElementById('pm-count-pill');
   const updEl = document.getElementById('pm-inline-updated');
@@ -908,6 +976,8 @@ pollLive();
 setInterval(pollLive, 30000);
 
 applyPremarketCollapseState();
+applyPanelCollapseState('sector');
+applyPanelCollapseState('rank');
 </script>
 </div>
 
