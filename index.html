@@ -168,6 +168,86 @@
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 12px; }
   .field input { width: 100%; padding: 8px 10px; }
+
+  /* 盤前重大新聞內嵌可收合大框（位於雙圖表上方） */
+  .pm-inline-card {
+    background: var(--panel);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .pm-inline-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: linear-gradient(90deg, #172554 0%, #111827 100%);
+    cursor: pointer;
+    user-select: none;
+  }
+  .pm-inline-head:hover { background: linear-gradient(90deg, #1e3a8a 0%, #1e293b 100%); }
+  .pm-inline-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .pm-inline-meta {
+    font-size: 11.5px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pm-inline-body {
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--border);
+  }
+  .pm-inline-card.collapsed .pm-inline-body {
+    display: none;
+  }
+  .pm-news-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  @media (max-width: 860px) {
+    .pm-news-grid { grid-template-columns: 1fr; }
+  }
+  .pm-news-item {
+    background: var(--panel-2);
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pm-news-item:hover { border-color: #38bdf8; }
+  .pm-news-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .pm-news-link {
+    color: #f8fafc;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .pm-news-link:hover { color: #38bdf8; text-decoration: underline; }
+
 </style>
 </head>
 <body>
@@ -180,13 +260,31 @@
     </div>
     <div class="status-bar">
       <span id="updated-lbl">最後同步：--</span>
-      <button id="pm-open-btn" onclick="openPremarketModal()">📋 盤前重大新聞</button>
       <button id="color-btn" onclick="toggleColorScheme()">🎨 紅漲綠跌</button>
     </div>
   </div>
 
   <div class="indices-grid" id="indices-grid"></div>
   <div class="aux-bar" id="aux-bar"></div>
+
+    <!-- 盤前重大新聞內嵌可收合大框（位於左右雙圖表上方） -->
+  <div class="pm-inline-card" id="pm-inline-card">
+    <div class="pm-inline-head" onclick="togglePremarketBox()">
+      <div class="pm-inline-title">
+        <span>📰 美股盤前重大新聞整理（最多 20 則不重複）</span>
+        <span class="pill" id="pm-count-pill">0 則</span>
+      </div>
+      <div class="pm-inline-meta">
+        <span id="pm-inline-updated">尚未更新</span>
+        <button type="button" id="pm-toggle-btn" onclick="event.stopPropagation(); togglePremarketBox();" style="padding:4px 10px;font-size:11px;">▲ 收合</button>
+      </div>
+    </div>
+    <div class="pm-inline-body">
+      <div class="pm-news-grid" id="pm-news-list">
+        <div style="color:#64748b;font-size:12px;">尚無盤前重大新聞資料</div>
+      </div>
+    </div>
+  </div>
 
   <div class="charts-grid">
     <div class="chart-card">
@@ -622,43 +720,57 @@ window.addEventListener('resize', () => {
 
 
 
-function renderPremarketModalList() {
+let pmCollapsed = localStorage.getItem('us_pm_collapsed') === '1';
+
+function applyPremarketCollapseState() {
+  const card = document.getElementById('pm-inline-card');
+  const btn = document.getElementById('pm-toggle-btn');
+  if (!card) return;
+  card.classList.toggle('collapsed', pmCollapsed);
+  if (btn) btn.textContent = pmCollapsed ? '▼ 展開新聞' : '▲ 收合';
+}
+
+function togglePremarketBox() {
+  pmCollapsed = !pmCollapsed;
+  localStorage.setItem('us_pm_collapsed', pmCollapsed ? '1' : '0');
+  applyPremarketCollapseState();
+}
+
+function renderPremarketInlineBox() {
+  applyPremarketCollapseState();
   const listEl = document.getElementById('pm-news-list');
-  const metaEl = document.getElementById('pm-modal-meta');
+  const cntPill = document.getElementById('pm-count-pill');
+  const updEl = document.getElementById('pm-inline-updated');
   if (!listEl) return;
+
   const items = (currentState && currentState.premarket_news) ? currentState.premarket_news.slice(0, 20) : [];
   const upd = (currentState && currentState.premarket_meta && currentState.premarket_meta.updated_at) || '';
-  if (metaEl) {
-    metaEl.textContent = items.length
-      ? `共 ${items.length} 則不重複重大新聞（點擊標題可開啟原文連結）${upd ? '｜最後更新：' + upd : ''}`
-      : '尚無盤前新聞資料。請點「更新盤前新聞」抓取並由 Gemini 翻譯整理（或等待開盤前自動更新）。';
-  }
+
+  if (cntPill) cntPill.textContent = `${items.length} 則`;
+  if (updEl) updEl.textContent = upd ? `最後更新：${upd}` : (items.length ? '點擊標題開啟原文連結' : '尚無盤前新聞');
+
   if (!items.length) {
-    listEl.innerHTML = '<div style="color:#64748b;font-size:12px;padding:10px 0;">目前尚無盤前重大新聞</div>';
+    listEl.innerHTML = '<div style="color:#94a3b8;font-size:12px;grid-column:1/-1;">尚無盤前重大新聞資料（開盤前將自動更新，本機版亦可點上方「🔄 更新新聞」立即抓取翻譯）。</div>';
     return;
   }
+
   listEl.innerHTML = items.map((it, idx) => {
     const dir = it.impact_direction === 'bullish' ? '🔺偏多' : (it.impact_direction === 'bearish' ? '🔻偏空' : '⚪中性');
     const dirCol = it.impact_direction === 'bullish' ? '#f87171' : (it.impact_direction === 'bearish' ? '#4ade80' : '#94a3b8');
-    const tags = (it.sector_tags || []).concat(it.related_tickers || []).slice(0, 4).map(t => `<span class="pill">${escHtml(t)}</span>`).join(' ');
-    const src = it.source ? `<span>來源：${escHtml(it.source)}</span>` : '';
+    const tags = (it.sector_tags || []).concat(it.related_tickers || []).slice(0, 3).map(t => `<span class="pill">${escHtml(t)}</span>`).join(' ');
+    const src = it.source ? `<span style="color:#94a3b8;">${escHtml(it.source)}</span>` : '';
     const titleHtml = it.url
-      ? `<a href="${escHtml(it.url)}" target="_blank" rel="noopener noreferrer" style="color:#f8fafc;text-decoration:none;font-weight:700;font-size:13.5px;line-height:1.55;">${idx + 1}. ${escHtml(it.headline)} 🔗</a>`
-      : `<span style="color:#f8fafc;font-weight:700;font-size:13.5px;line-height:1.55;">${idx + 1}. ${escHtml(it.headline)}</span>`;
+      ? `<a class="pm-news-link" href="${escHtml(it.url)}" target="_blank" rel="noopener noreferrer">${idx + 1}. ${escHtml(it.headline)} 🔗</a>`
+      : `<span class="pm-news-link" style="cursor:default;">${idx + 1}. ${escHtml(it.headline)}</span>`;
     return `
-      <div class="feed-item" style="cursor:default;">
-        <div class="feed-item-head" style="margin-bottom:5px;">
-          <span style="font-size:11px;font-weight:700;color:${dirCol};">${dir}</span>
-          <div style="display:flex;gap:6px;align-items:center;font-size:11px;color:#94a3b8;">${src}${tags}</div>
+      <div class="pm-news-item">
+        <div class="pm-news-top">
+          <span style="font-weight:700;color:${dirCol};">${dir}</span>
+          <div style="display:flex;gap:5px;align-items:center;">${src}${tags}</div>
         </div>
         <div>${titleHtml}</div>
       </div>`;
   }).join('');
-}
-
-function openPremarketModal() {
-  renderPremarketModalList();
-  document.getElementById('premarket-modal').classList.add('open');
 }
 
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -671,11 +783,8 @@ function renderAll() {
   }
   document.getElementById('date-pill').textContent = currentState.date_et || '--';
   document.getElementById('updated-lbl').textContent = '最後同步：' + (currentState.updated_at_tpe || '--');
-  const pmCnt = (currentState.premarket_news || []).length;
-  const pmOpen = document.getElementById('pm-open-btn');
-  if (pmOpen) pmOpen.textContent = pmCnt > 0 ? `📋 盤前重大新聞 (${pmCnt}則)` : '📋 盤前重大新聞';
+  renderPremarketInlineBox();
   renderCommonPanels(currentState);
-  if (document.getElementById('premarket-modal')?.classList.contains('open')) renderPremarketModalList();
 }
 
 async function pollLive() {
@@ -689,17 +798,9 @@ async function pollLive() {
 }
 pollLive();
 setInterval(pollLive, 30000);
-</script>
 
-<div class="modal-bg" id="premarket-modal" onclick="if(event.target===this)closeModal('premarket-modal')">
-  <div class="modal" style="max-width:680px;">
-    <div class="modal-head">
-      <strong>📰 美股盤前重大新聞整理（最多 20 則不重複）</strong>
-      <button onclick="closeModal('premarket-modal')">✕ 關閉</button>
-    </div>
-    <div id="pm-modal-meta" style="font-size:12px;color:#94a3b8;margin-bottom:10px;"></div>
-    <div id="pm-news-list" style="display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow-y:auto;"></div>
-  </div>
+applyPremarketCollapseState();
+</script>
 </div>
 
 </body>
