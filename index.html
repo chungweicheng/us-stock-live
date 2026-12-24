@@ -268,6 +268,21 @@
   .rk-right { text-align: right; font-variant-numeric: tabular-nums; flex-shrink: 0; }
   .rk-sub { font-size: 10.5px; color: var(--muted); }
 
+
+  /* 12 大板塊 ETF：電腦版固定高度捲軸（讓下方 99 檔排行同畫面可見），手機版自動完全展開 */
+  #sector-list {
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  @media (max-width: 960px) {
+    #sector-list {
+      max-height: none;
+      overflow-y: visible;
+      padding-right: 0;
+    }
+  }
+
 </style>
 </head>
 <body>
