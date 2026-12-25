@@ -333,7 +333,7 @@
   <div class="pm-inline-card collapsed" id="pm-inline-card">
     <div class="pm-inline-head" onclick="togglePremarketBox()">
       <div class="pm-inline-title">
-        <span>📰 美股盤前重大新聞整理（最多 20 則不重複）</span>
+        <span>📰 美股重大新聞（盤中每30分更新）</span>
         <span class="pill" id="pm-count-pill">0 則</span>
       </div>
       <div class="pm-inline-meta">
@@ -343,7 +343,7 @@
     </div>
     <div class="pm-inline-body">
       <div class="pm-news-grid" id="pm-news-list">
-        <div style="color:#64748b;font-size:12px;">尚無盤前重大新聞資料</div>
+        <div style="color:#64748b;font-size:12px;">尚無美股重大新聞資料</div>
       </div>
     </div>
   </div>
@@ -923,10 +923,10 @@ applyPanelCollapseState('rank');
   const upd = (currentState && currentState.premarket_meta && currentState.premarket_meta.updated_at) || '';
 
   if (cntPill) cntPill.textContent = `${items.length} 則`;
-  if (updEl) updEl.textContent = upd ? `最後更新：${upd}` : (items.length ? '點擊標題開啟原文連結' : '尚無盤前新聞');
+  if (updEl) updEl.textContent = upd ? `最後更新：${upd}` : (items.length ? '點擊標題開啟原文連結' : '尚無重大新聞');
 
   if (!items.length) {
-    listEl.innerHTML = '<div style="color:#94a3b8;font-size:12px;grid-column:1/-1;">尚無盤前重大新聞資料（美股開盤前將自動更新）。</div>';
+    listEl.innerHTML = '<div style="color:#94a3b8;font-size:12px;grid-column:1/-1;">尚無美股重大新聞資料（開盤前與盤中每 30 分鐘自動更新）。</div>';
     return;
   }
 
