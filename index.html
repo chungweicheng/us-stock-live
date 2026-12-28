@@ -310,6 +310,186 @@
     display: none;
   }
 
+
+  /* 亮色系（白色背景）主題切換 */
+  body.light-theme {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --up: #dc2626;
+    --down: #16a34a;
+    --warn: #d97706;
+  }
+  body.light-theme.us-colors {
+    --up: #16a34a;
+    --down: #dc2626;
+  }
+  body.light-theme .pill { background: #e2e8f0; color: #334155; border-color: #cbd5e1; }
+  body.light-theme .pill.sim { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+  body.light-theme .idx-name,
+  body.light-theme .feed-title,
+  body.light-theme .sec-name,
+  body.light-theme .rk-name,
+  body.light-theme .pm-news-link,
+  body.light-theme .collapsible-title { color: #0f172a; }
+  body.light-theme .feed-text,
+  body.light-theme .feat-body,
+  body.light-theme .summary-box { color: #1e293b; }
+  body.light-theme .featured-box {
+    background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+    border-color: #0284c7;
+  }
+  body.light-theme .feat-meta { color: #0369a1; }
+  body.light-theme .feat-headline { color: #0f172a; }
+  body.light-theme .focus-badge {
+    background: #fef3c7; border-color: #f59e0b; color: #92400e;
+  }
+  body.light-theme .feed-item,
+  body.light-theme .pm-news-item { border-color: #cbd5e1; }
+  body.light-theme .feed-time { color: #0284c7; }
+  body.light-theme .summary-box { background: #f8fafc; border-color: #cbd5e1; }
+  body.light-theme .pm-inline-card { border-color: #cbd5e1; }
+  body.light-theme .pm-inline-head { background: linear-gradient(90deg, #e0f2fe 0%, #f8fafc 100%); }
+  body.light-theme .pm-inline-head:hover { background: linear-gradient(90deg, #bae6fd 0%, #f1f5f9 100%); }
+  body.light-theme .pm-inline-title { color: #0f172a; }
+  body.light-theme .pm-inline-meta { color: #475569; }
+  body.light-theme .collapsible-head:hover { background: #f1f5f9; }
+  body.light-theme .rk-num { background: #e2e8f0; color: #334155; }
+  body.light-theme button,
+  body.light-theme select,
+  body.light-theme input { border-color: #cbd5e1; }
+  body.light-theme button.primary,
+  body.light-theme button.sim-btn,
+  body.light-theme button.warn-btn,
+  body.light-theme button.ok-btn,
+  body.light-theme button.active { color: #ffffff; }
+
+
+  /* 熱門美股 ETF（固定 10 檔，位於 12 大板塊 ETF 上方） */
+  .petf-list { display: flex; flex-direction: column; gap: 7px; }
+  .petf-card {
+    background: var(--panel-2);
+    border: 1px solid #334155;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .petf-card:hover { border-color: #38bdf8; }
+  .petf-main {
+    display: grid;
+    grid-template-columns: 112px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  @media (max-width: 640px) {
+    .petf-main { grid-template-columns: 1fr auto; }
+    .petf-news-inline { grid-column: 1 / -1; }
+  }
+  .petf-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .petf-sym-line { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+  .petf-sym { font-weight: 800; font-size: 13.5px; color: #f8fafc; }
+  .petf-short { font-size: 10.5px; color: var(--muted); }
+  .petf-price-line { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .petf-news-inline {
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .petf-news-link {
+    color: #e2e8f0;
+    text-decoration: none;
+    font-weight: 600;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .petf-news-link:hover { color: #38bdf8; text-decoration: underline; }
+  .petf-expand-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .petf-drawer {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 9px 11px 10px;
+    background: rgba(15, 23, 42, 0.55);
+  }
+  .petf-card.open .petf-drawer { display: block; }
+  .petf-sum-box {
+    background: rgba(2, 132, 199, 0.10);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 7px;
+    padding: 7px 9px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #e2e8f0;
+  }
+  .petf-sum-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: #38bdf8;
+    margin-bottom: 3px;
+  }
+  .petf-movers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .petf-mover-pill {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    font-variant-numeric: tabular-nums;
+  }
+  .petf-news-sublist { display: flex; flex-direction: column; gap: 6px; }
+  .petf-news-subitem {
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 6px 8px;
+    border-radius: 7px;
+    background: var(--panel);
+    border: 1px solid #334155;
+  }
+  .petf-news-subitem a {
+    color: #f8fafc;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .petf-news-subitem a:hover { color: #38bdf8; text-decoration: underline; }
+  .petf-news-submeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  /* 亮色系對應樣式 */
+  body.light-theme .petf-card { border-color: #cbd5e1; }
+  body.light-theme .petf-sym,
+  body.light-theme .petf-news-link,
+  body.light-theme .petf-news-subitem a { color: #0f172a; }
+  body.light-theme .petf-drawer { background: #f8fafc; }
+  body.light-theme .petf-sum-box { background: #eff6ff; border-color: #93c5fd; color: #1e293b; }
+  body.light-theme .petf-sum-title { color: #0369a1; }
+  body.light-theme .petf-mover-pill { background: #ffffff; border-color: #cbd5e1; }
+  body.light-theme .petf-news-subitem { background: #ffffff; border-color: #cbd5e1; }
+
 </style>
 </head>
 <body>
@@ -323,6 +503,7 @@
     <div class="status-bar">
       <span id="updated-lbl">最後同步：--</span>
       <button id="color-btn" onclick="toggleColorScheme()">🎨 紅漲綠跌</button>
+      <button id="theme-btn" onclick="toggleThemeMode()">☀️ 亮色背景</button>
     </div>
   </div>
 
@@ -381,6 +562,23 @@
       </div>
     </div>
     <div>
+      <div class="collapsible-card" id="popetf-card">
+        <div class="collapsible-head" onclick="togglePanel('popetf')">
+          <div class="collapsible-title">
+            <span>⭐ 熱門美股 ETF（固定 10 檔）</span>
+            <span class="pill">VOO / QQQ / SMH / SOXX 等</span>
+          </div>
+          <div class="collapsible-actions">
+            <button type="button" id="popetf-toggle-btn" onclick="event.stopPropagation(); togglePanel('popetf');" style="padding:4px 10px;font-size:11px;">▲ 收合</button>
+          </div>
+        </div>
+        <div class="collapsible-body">
+          <div class="petf-list" id="popular-etf-list">
+            <div style="color:#64748b;font-size:12px;">等待更新 10 檔熱門美股 ETF 報價與成分股重大新聞...</div>
+          </div>
+        </div>
+      </div>
+
       <div class="collapsible-card collapsed" id="sector-card">
         <div class="collapsible-head" onclick="togglePanel('sector')">
           <div class="collapsible-title">
@@ -462,13 +660,14 @@ function escHtml(s) {
 
 function getColors() {
   const cs = getComputedStyle(document.body);
+  const isLight = document.body.classList.contains('light-theme');
   return {
-    up: cs.getPropertyValue('--up').trim() || '#f87171',
-    down: cs.getPropertyValue('--down').trim() || '#4ade80',
-    grid: '#1e293b',
-    text: '#94a3b8',
-    line: '#38bdf8',
-    sel: 'rgba(56, 189, 248, 0.22)'
+    up: cs.getPropertyValue('--up').trim() || (isLight ? '#dc2626' : '#f87171'),
+    down: cs.getPropertyValue('--down').trim() || (isLight ? '#16a34a' : '#4ade80'),
+    grid: isLight ? '#e2e8f0' : '#1e293b',
+    text: isLight ? '#475569' : '#94a3b8',
+    line: isLight ? '#0284c7' : '#38bdf8',
+    sel: isLight ? 'rgba(2, 132, 199, 0.16)' : 'rgba(56, 189, 248, 0.22)'
   };
 }
 
@@ -727,6 +926,98 @@ function renderCoreRankings(st) {
   }).join('');
 }
 
+
+const openPopularEtfSet = new Set(JSON.parse(localStorage.getItem('us_open_popetfs') || '[]'));
+
+function togglePopularEtfItem(sym) {
+  if (openPopularEtfSet.has(sym)) openPopularEtfSet.delete(sym);
+  else openPopularEtfSet.add(sym);
+  localStorage.setItem('us_open_popetfs', JSON.stringify(Array.from(openPopularEtfSet)));
+  const card = document.getElementById('petf-card-' + sym);
+  const btn = document.getElementById('petf-btn-' + sym);
+  if (card) {
+    const isOpen = openPopularEtfSet.has(sym);
+    card.classList.toggle('open', isOpen);
+    if (btn) {
+      const cnt = btn.getAttribute('data-cnt') || '0';
+      btn.textContent = isOpen ? '▲ 收合' : `▼ 成分股新聞(${cnt})`;
+    }
+  }
+}
+
+function renderPopularEtfs(st) {
+  const listEl = document.getElementById('popular-etf-list');
+  if (!listEl) return;
+  const items = st.popular_etfs || [];
+  if (!items.length) {
+    listEl.innerHTML = '<div style="color:#64748b;font-size:12px;">尚無熱門美股 ETF 報價資料</div>';
+    return;
+  }
+  listEl.innerHTML = items.map(e => {
+    const cls = clsByVal(e.change_pct);
+    const isOpen = openPopularEtfSet.has(e.symbol);
+    const cNews = e.constituent_news || [];
+    const latest = e.latest_news || cNews[0] || null;
+
+    let inlineNewsHtml = '<span style="color:var(--muted);font-size:11.5px;">尚無當天成分股重大新聞</span>';
+    if (latest && latest.headline) {
+      const dirIcon = latest.impact_direction === 'bullish' ? '🔺' : (latest.impact_direction === 'bearish' ? '🔻' : '⚪');
+      inlineNewsHtml = latest.url
+        ? `<span>${dirIcon}</span><a class="petf-news-link" href="${escHtml(latest.url)}" target="_blank" rel="noopener noreferrer" title="${escHtml(latest.headline)}">${escHtml(latest.headline)} 🔗</a>`
+        : `<span>${dirIcon}</span><span class="petf-news-link" style="cursor:default;">${escHtml(latest.headline)}</span>`;
+    }
+
+    const moversHtml = (e.top_movers || []).length
+      ? `<div class="petf-movers">${e.top_movers.map(m => `<span class="petf-mover-pill">${escHtml(m.name)}(${escHtml(m.symbol)}) <strong class="${clsByVal(m.change_pct)}">${fmtPct(m.change_pct)}</strong></span>`).join('')}</div>`
+      : '';
+
+    const sumText = e.closing_summary
+      ? escHtml(e.closing_summary)
+      : '美股收盤後將自動產出「當天成分股表現影響此 ETF 漲跌」的專屬總結。';
+
+    const subNewsHtml = cNews.length
+      ? cNews.map((n, idx) => {
+          const dir = n.impact_direction === 'bullish' ? '🔺偏多' : (n.impact_direction === 'bearish' ? '🔻偏空' : '⚪中性');
+          const dirCol = n.impact_direction === 'bullish' ? 'var(--up)' : (n.impact_direction === 'bearish' ? 'var(--down)' : 'var(--muted)');
+          const tags = (n.related_tickers || []).map(t => `<span class="pill">${escHtml(t)}</span>`).join('');
+          const src = n.source ? `<span>來源：${escHtml(n.source)}</span>` : '';
+          const link = n.url
+            ? `<a href="${escHtml(n.url)}" target="_blank" rel="noopener noreferrer">${idx + 1}. ${escHtml(n.headline)} 🔗</a>`
+            : `<span>${idx + 1}. ${escHtml(n.headline)}</span>`;
+          return `
+            <div class="petf-news-subitem">
+              <div class="petf-news-submeta"><span style="font-weight:700;color:${dirCol};">${dir}</span>${src}${tags}</div>
+              <div>${link}</div>
+            </div>`;
+        }).join('')
+      : '<div style="color:var(--muted);font-size:11.5px;">目前尚無當天成分股重大新聞</div>';
+
+    return `
+      <div class="petf-card ${isOpen ? 'open' : ''}" id="petf-card-${escHtml(e.symbol)}">
+        <div class="petf-main">
+          <div class="petf-id">
+            <div class="petf-sym-line">
+              <span class="petf-sym">${escHtml(e.symbol)}</span>
+              <span class="petf-short">${escHtml(e.short || '')}</span>
+            </div>
+            <div class="petf-price-line ${cls}">${fmtNum(e.price)} (${fmtPct(e.change_pct)})</div>
+          </div>
+          <div class="petf-news-inline">${inlineNewsHtml}</div>
+          <button type="button" class="petf-expand-btn" id="petf-btn-${escHtml(e.symbol)}" data-cnt="${cNews.length}" onclick="togglePopularEtfItem('${escHtml(e.symbol)}')">${isOpen ? '▲ 收合' : `▼ 成分股新聞(${cNews.length})`}</button>
+        </div>
+        <div class="petf-drawer">
+          ${moversHtml}
+          <div class="petf-sum-box">
+            <div class="petf-sum-title">📝 ${escHtml(e.symbol)} 收盤成分股表現影響總結</div>
+            <div>${sumText}</div>
+          </div>
+          <div class="petf-sum-title" style="margin-bottom:5px;">📰 當天成分股重大新聞（點擊標題連結出處）</div>
+          <div class="petf-news-sublist">${subNewsHtml}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
 function renderCommonPanels(st) {
   const idxGrid = document.getElementById('indices-grid');
   if (idxGrid) {
@@ -827,6 +1118,7 @@ function renderCommonPanels(st) {
     }
   }
 
+  renderPopularEtfs(st);
   renderCoreRankings(st);
 
   const sumEl = document.getElementById('summary-box');
@@ -842,6 +1134,25 @@ function renderCommonPanels(st) {
 function selectBucket(k) {
   selectedBucket = k;
   renderAll();
+}
+
+function toggleThemeMode() {
+  document.body.classList.toggle('light-theme');
+  const isLight = document.body.classList.contains('light-theme');
+  localStorage.setItem('us_theme_mode', isLight ? 'light' : 'dark');
+  const btn = document.getElementById('theme-btn');
+  if (btn) btn.textContent = isLight ? '🌙 暗色背景' : '☀️ 亮色背景';
+  if (currentState) {
+    drawChart('chart-left', leftIndex, leftMode, 'tip-left');
+    drawChart('chart-right', rightIndex, rightMode, 'tip-right');
+  }
+}
+if (localStorage.getItem('us_theme_mode') === 'light') {
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.classList.add('light-theme');
+    const btn = document.getElementById('theme-btn');
+    if (btn) btn.textContent = '🌙 暗色背景';
+  });
 }
 
 function toggleColorScheme() {
@@ -873,6 +1184,7 @@ window.addEventListener('resize', () => {
 
 
 const panelCollapsedState = {
+  popetf: localStorage.getItem('us_popetf_collapsed') === '1',
   sector: localStorage.getItem('us_sector_collapsed') !== '0',
   rank: localStorage.getItem('us_rank_collapsed') !== '0'
 };
@@ -906,12 +1218,14 @@ function togglePremarketBox() {
   pmCollapsed = !pmCollapsed;
   localStorage.setItem('us_pm_collapsed', pmCollapsed ? '1' : '0');
   applyPremarketCollapseState();
+applyPanelCollapseState('popetf');
 applyPanelCollapseState('sector');
 applyPanelCollapseState('rank');
 }
 
 function renderPremarketInlineBox() {
   applyPremarketCollapseState();
+applyPanelCollapseState('popetf');
 applyPanelCollapseState('sector');
 applyPanelCollapseState('rank');
   const listEl = document.getElementById('pm-news-list');
@@ -976,6 +1290,7 @@ pollLive();
 setInterval(pollLive, 30000);
 
 applyPremarketCollapseState();
+applyPanelCollapseState('popetf');
 applyPanelCollapseState('sector');
 applyPanelCollapseState('rank');
 </script>
