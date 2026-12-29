@@ -502,6 +502,9 @@
     </div>
     <div class="status-bar">
       <span id="updated-lbl">最後同步：--</span>
+      <select id="history-select" onchange="loadSelectedHistory()" title="切換過去交易日播報">
+        <option value="__LIVE__">📡 最新交易日（即時）</option>
+      </select>
       <button id="color-btn" onclick="toggleColorScheme()">🎨 紅漲綠跌</button>
       <button id="theme-btn" onclick="toggleThemeMode()">☀️ 亮色背景</button>
     </div>
@@ -1265,24 +1268,111 @@ applyPanelCollapseState('rank');
 
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
+let liveStateCache = null;
+let viewingHistoryDate = null;
+let availableHistoryDates = [];
+
+function updateHistoryDropdown(dates) {
+  if (!Array.isArray(dates)) return;
+  const uniq = Array.from(new Set(dates.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))).sort().reverse();
+  if (!uniq.length) return;
+  availableHistoryDates = uniq;
+  const sel = document.getElementById('history-select');
+  if (!sel) return;
+  const curVal = viewingHistoryDate || '__LIVE__';
+  const opts = ['<option value="__LIVE__">📡 最新交易日（即時）</option>']
+    .concat(uniq.map(d => `<option value="${escHtml(d)}">📅 ${escHtml(d)} ET</option>`));
+  sel.innerHTML = opts.join('');
+  sel.value = (curVal !== '__LIVE__' && uniq.includes(curVal)) ? curVal : '__LIVE__';
+}
+
+async function loadSelectedHistory() {
+  const sel = document.getElementById('history-select');
+  if (!sel) return;
+  const val = sel.value;
+  if (val === '__LIVE__') {
+    viewingHistoryDate = null;
+    selectedBucket = null;
+    if (liveStateCache) {
+      currentState = liveStateCache;
+      renderAll();
+    }
+    await pollLive();
+    return;
+  }
+  viewingHistoryDate = val;
+  selectedBucket = null;
+  try {
+    const r = await fetch('history/' + encodeURIComponent(val) + '.json?t=' + Date.now());
+    if (!r.ok) {
+      alert('找不到 ' + val + ' 的歷史播報存檔');
+      sel.value = '__LIVE__';
+      viewingHistoryDate = null;
+      return;
+    }
+    const data = await r.json();
+    currentState = {
+      ...(liveStateCache || {}),
+      ...data,
+      date_et: data.date_et || val,
+      candles_5m: data.candles_5m || data.candles || {},
+      broadcasts: data.broadcasts || [],
+      daily_summary: data.daily_summary || null,
+      indices_quotes: data.indices_quotes || (data.daily_summary && data.daily_summary.indices) || {},
+      sector_rankings: data.sector_rankings || (data.daily_summary && data.daily_summary.sectors) || [],
+      popular_etfs: data.popular_etfs || [],
+      core_rankings: data.core_rankings || {},
+      premarket_news: data.premarket_news || [],
+      premarket_meta: data.premarket_meta || {}
+    };
+    renderAll();
+  } catch (e) {
+    alert('讀取歷史存檔失敗，請稍後再試');
+  }
+}
+
 function renderAll() {
   if (!currentState) return;
   if (currentState.site_title) {
     document.getElementById('site-title').textContent = currentState.site_title;
     document.title = currentState.site_title;
   }
-  document.getElementById('date-pill').textContent = currentState.date_et || '--';
-  document.getElementById('updated-lbl').textContent = '最後同步：' + (currentState.updated_at_tpe || '--');
+  document.getElementById('date-pill').textContent = viewingHistoryDate
+    ? `歷史回顧：${viewingHistoryDate}`
+    : (currentState.date_et || '--');
+  document.getElementById('updated-lbl').textContent = viewingHistoryDate
+    ? `歷史存檔：${viewingHistoryDate} ET`
+    : ('最後同步：' + (currentState.updated_at_tpe || '--'));
   renderPremarketInlineBox();
   renderCommonPanels(currentState);
 }
 
 async function pollLive() {
   try {
-    const r = await fetch('live_data.json?t=' + Date.now());
-    if (r.ok) {
-      currentState = await r.json();
-      renderAll();
+    const [rLive, rIdx] = await Promise.all([
+      fetch('live_data.json?t=' + Date.now()),
+      fetch('history_index.json?t=' + Date.now()).catch(() => null)
+    ]);
+    let mergedDates = [];
+    if (rIdx && rIdx.ok) {
+      try {
+        const idxJson = await rIdx.json();
+        if (Array.isArray(idxJson.dates)) mergedDates = mergedDates.concat(idxJson.dates);
+      } catch (e) {}
+    }
+    if (rLive && rLive.ok) {
+      liveStateCache = await rLive.json();
+      if (Array.isArray(liveStateCache.available_dates)) {
+        mergedDates = mergedDates.concat(liveStateCache.available_dates);
+      }
+      if (liveStateCache.date_et) mergedDates.push(liveStateCache.date_et);
+      updateHistoryDropdown(mergedDates);
+      if (!viewingHistoryDate) {
+        currentState = liveStateCache;
+        renderAll();
+      }
+    } else if (mergedDates.length) {
+      updateHistoryDropdown(mergedDates);
     }
   } catch (e) {}
 }
